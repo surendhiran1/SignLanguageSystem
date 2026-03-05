@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  signbridge-backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: signbridge-backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ../backend:/app/backend
+      - ../frontend:/app/frontend
+      - ./data:/app/data
+    environment:
+      - FLASK_ENV=development
+      - FLASK_APP=backend/app.py
+    devices:
+      - /dev/video0:/dev/video0 # Pass webcam to container
+    restart: unless-stopped
+
+  # Optional: Nginx for serving frontend
+  signbridge-nginx:
+    image: nginx:alpine
+    container_name: signbridge-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ../frontend:/usr/share/nginx/html
+    depends_on:
+      - signbridge-backend
+    restart: unless-stopped
